@@ -32,8 +32,8 @@ Upstream `.dic` files used to build the JSON in `app/data/` are obtained from th
 
 | Dictionary | Version in this repo | Description | Source `.dic` | JSON |
 |---|---|---|---|---|
-| PDBx/mmCIF Version 5.0 | `5.412` | PDB Exchange Dictionary (PDBx/mmCIF) Version 5.0 supporting the data files in the current PDB archive | `mmcif_pdbx_v50.dic` | `mmcif_pdbx_v50.json` |
-| PDBx/mmCIF Version 5.0 Development | `5.420` | PDB Exchange Dictionary (PDBx/mmCIF) Development Version | `mmcif_pdbx_v5_next.dic` | `mmcif_pdbx_v5_next.json` |
+| PDBx/mmCIF Version 5.0 | `5.415` | PDB Exchange Dictionary (PDBx/mmCIF) Version 5.0 supporting the data files in the current PDB archive | `mmcif_pdbx_v50.dic` | `mmcif_pdbx_v50.json` |
+| PDBx/mmCIF Version 5.0 Development | `5.423` | PDB Exchange Dictionary (PDBx/mmCIF) Development Version | `mmcif_pdbx_v5_next.dic` | `mmcif_pdbx_v5_next.json` |
 | InvestigationCIF Extension | `1.0.6.1` | InvestigationCIF Extension, maintained at [github.com/PDBeurope/InvestigationCIF](https://github.com/PDBeurope/InvestigationCIF). It captures the relationship between related structures that are part of the same project. | `mmcif_investigation_ligscreen.dic` | `mmcif_investigation_ligscreen.json` |
 | IHMCIF Extension | `1.28` | IHMCIF Extension, maintained at [github.com/ihmwg/IHMCIF](https://github.com/ihmwg/IHMCIF). Integrative structures that are compliant to this extension dictionary can be deposited to the PDB-Dev prototype deposition and archiving system ([pdb-ihm.wwpdb.org](https://pdb-ihm.wwpdb.org)). | `mmcif_ihm_ext.dic` | `mmcif_ihm_ext.json` |
 
