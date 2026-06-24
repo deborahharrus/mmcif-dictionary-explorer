@@ -11,6 +11,9 @@ env/
 dictionaries/*.dic
 dictionaries/nn/*.dic
 
+# Local developer notes (not shared via git)
+local_dev/
+
 # OS / editor
 .DS_Store
 Thumbs.db

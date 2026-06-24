@@ -45,6 +45,18 @@ python scripts/build_dictionary_json.py --dic dictionaries/mmcif_investigation_l
 python scripts/build_dictionary_json.py --dic dictionaries/mmcif_ihm_ext.dic --out app/data/mmcif_ihm_ext.json
 ```
 
+### Update README versions
+
+After rebuilding any shipped JSON under `app/data/`, update the **Version in this repo** column in the dictionary table in **[README.md](README.md)** so it matches each file’s `dictionary_version`.
+
+Quick check from the repository root:
+
+```bash
+python -c "import json, pathlib; [print(p.name, json.load(open(p, encoding='utf-8'))['dictionary_version']) for p in sorted(pathlib.Path('app/data').glob('mmcif_*.json'))]"
+```
+
+The in-app header shows the same `dictionary_version` for whichever dictionary is selected in the drop-down.
+
 ### Compare PDBx link table vs `_item_linked`
 
 For full PDBx dictionaries, the build uses `_pdbx_item_linked_group_list` when it exists; extensions may fall back to `_item_linked`. Those sources are **not identical**: the PDBx grouped list is richer (more category pairs and distinct `link_group_id` values), while the fallback collapses many item-level links into one synthetic group (`item_linked`) per `(parent_cat, child_cat)` key.

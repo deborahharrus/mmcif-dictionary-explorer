@@ -2,6 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+          return;
+        }
+        if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>mmCIF dictionary explorer</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -11,6 +25,7 @@
   <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #12151a;
       --panel: #1a1f27;
       --border: #2a3140;
@@ -21,6 +36,51 @@
       --link: #6eb8c0;
       --node: #3d4f5c;
       --nodehi: #c9a227;
+      --header-gradient-top: #1e232c;
+      --surface-inset: #0f1217;
+      --surface-raised: #151920;
+      --surface-hover: #1a1f27;
+      --graph-gradient-mid: #1e262e;
+      --on-accent: #12151a;
+      --item-row-hover: #222831;
+      --item-divider: #222831;
+      --swatch-border: rgba(255, 255, 255, 0.35);
+      --err: #ff8a8a;
+      --graph-node-label: #e8e6e1;
+      --graph-edge: #5a6578;
+      --graph-edge-highlight: #c9a227;
+      --graph-node-highlight-bg: #c9a227;
+      --graph-node-highlight-border: #f5e6b0;
+      --graph-node-hover-border: #ffffff;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f2eb;
+      --panel: #ffffff;
+      --border: #d8d2c8;
+      --text: #1a1d24;
+      --muted: #5a616d;
+      --accent: #8a7018;
+      --accent-dim: #c9a227;
+      --link: #1d6570;
+      --node: #5a6d7a;
+      --nodehi: #8a7018;
+      --header-gradient-top: #ebe6dc;
+      --surface-inset: #faf8f4;
+      --surface-raised: #faf8f4;
+      --surface-hover: #ede9e1;
+      --graph-gradient-mid: #e8e4db;
+      --on-accent: #1a1d24;
+      --item-row-hover: #ebe7df;
+      --item-divider: #e0dbd2;
+      --swatch-border: rgba(0, 0, 0, 0.2);
+      --err: #c53030;
+      --graph-node-label: #1a1d24;
+      --graph-edge: #8a92a0;
+      --graph-edge-highlight: #8a7018;
+      --graph-node-highlight-bg: #c9a227;
+      --graph-node-highlight-border: #8a7018;
+      --graph-node-hover-border: #1a1d24;
     }
     * { box-sizing: border-box; }
     body {
@@ -38,10 +98,22 @@
       padding: 0.65rem 1.25rem;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: linear-gradient(180deg, var(--header-gradient-top) 0%, var(--bg) 100%);
+    }
+    .header-head {
+      display: flex;
       align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
-      background: linear-gradient(180deg, #1e232c 0%, var(--bg) 100%);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: auto;
+      flex-shrink: 0;
     }
     header h1 {
       margin: 0;
@@ -54,6 +126,28 @@
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.9rem;
       color: var(--muted);
+    }
+    .header-toggle,
+    .theme-toggle {
+      flex-shrink: 0;
+      margin: 0;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-inset);
+      color: var(--muted);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .header-toggle:hover,
+    .theme-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent-dim);
+    }
+    .header-tools[hidden] {
+      display: none !important;
     }
     .toolbar {
       display: flex;
@@ -90,7 +184,7 @@
       top: 0.5rem;
       padding: 0.4rem 0.75rem;
       background: var(--accent);
-      color: #12151a;
+      color: var(--on-accent);
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.8rem;
       border-radius: 3px;
@@ -115,6 +209,20 @@
     @media (prefers-reduced-motion: reduce) {
       .skip-link { transition: none; }
       aside.detail-aside { transition: none; }
+    }
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.1rem;
+      }
+      header .meta {
+        font-size: 0.75rem;
+        width: 100%;
+      }
+      .header-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-end;
+      }
     }
     .header-tools {
       width: 100%;
@@ -178,7 +286,7 @@
       overflow: auto;
       padding: 0.55rem 0.85rem;
       border-bottom: 1px solid var(--border);
-      background: #151920;
+      background: var(--surface-raised);
     }
     .graph-legend-block.legend-collapsed {
       max-height: none;
@@ -204,7 +312,7 @@
       padding: 0.2rem 0.45rem;
       border: 1px solid var(--border);
       border-radius: 4px;
-      background: #0f1217;
+      background: var(--surface-inset);
       color: var(--muted);
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.7rem;
@@ -245,7 +353,7 @@
       height: 13px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid var(--swatch-border);
     }
     .graph-legend-size {
       margin: 0.45rem 0 0;
@@ -264,7 +372,7 @@
       min-height: 0;
       position: relative;
       background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, #1e262e 0%, var(--bg) 55%),
+        radial-gradient(ellipse 80% 50% at 50% 0%, var(--graph-gradient-mid) 0%, var(--bg) 55%),
         var(--bg);
     }
     #graph {
@@ -299,7 +407,7 @@
       padding: 0;
       border: none;
       border-right: 1px solid var(--border);
-      background: #151920;
+      background: var(--surface-raised);
       color: var(--muted);
       font-family: "IBM Plex Mono", monospace;
       font-size: 1.1rem;
@@ -308,7 +416,7 @@
       align-self: stretch;
     }
     .aside-toggle:hover {
-      background: #1a1f27;
+      background: var(--surface-hover);
       color: var(--accent);
     }
     .aside-panel {
@@ -362,7 +470,7 @@
     .mono {
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.82rem;
-      background: #0f1217;
+      background: var(--surface-inset);
       padding: 0.12rem 0.35rem;
       border-radius: 3px;
       border: 1px solid var(--border);
@@ -370,7 +478,7 @@
     pre, .case-block {
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.76rem;
-      background: #0f1217;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 0.65rem;
@@ -387,11 +495,11 @@
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 4px;
-      background: #0f1217;
+      background: var(--surface-inset);
     }
     ul.items li {
       padding: 0;
-      border-bottom: 1px solid #222831;
+      border-bottom: 1px solid var(--item-divider);
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.74rem;
     }
@@ -408,14 +516,14 @@
       font: inherit;
       cursor: pointer;
     }
-    .item-row:hover { background: #222831; color: var(--accent); }
+    .item-row:hover { background: var(--item-row-hover); color: var(--accent); }
     .pill {
       display: inline-block;
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.68rem;
       padding: 0.15rem 0.4rem;
       border-radius: 3px;
-      background: #0f1217;
+      background: var(--surface-inset);
       border: 1px solid var(--border);
       margin: 0.15rem 0.35rem 0.15rem 0;
     }
@@ -424,7 +532,7 @@
       font-style: italic;
     }
     #err {
-      color: #ff8a8a;
+      color: var(--err);
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.8rem;
       padding: 0 1rem;
@@ -434,11 +542,33 @@
 <body>
   <a class="skip-link" href="#detailBody">Skip to details</a>
   <div id="a11y-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-  <header aria-label="Dictionary explorer header">
-    <h1>mmCIF dictionary explorer</h1>
-    <span class="meta" id="versionMeta"></span>
-    <span id="err" role="alert" aria-live="assertive"></span>
-    <div class="header-tools">
+  <header aria-label="Dictionary explorer header" id="appHeader">
+    <div class="header-head">
+      <h1>mmCIF dictionary explorer</h1>
+      <span class="meta" id="versionMeta"></span>
+      <span id="err" role="alert" aria-live="assertive"></span>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-label="Switch to light mode"
+        >
+          Light mode
+        </button>
+        <button
+          type="button"
+          class="header-toggle"
+          id="headerToggle"
+          aria-expanded="true"
+          aria-controls="headerToolsPanel"
+          aria-label="Hide dictionary tools"
+        >
+          Hide tools
+        </button>
+      </div>
+    </div>
+    <div class="header-tools" id="headerToolsPanel">
       <div class="field">
         <label for="datasetSelect">Select dictionary</label>
         <select id="datasetSelect" aria-describedby="dataset-hint"></select>
@@ -542,6 +672,75 @@
       const legendToggle = document.getElementById("legendToggle");
       const detailAside = document.getElementById("detailAside");
       const asideToggle = document.getElementById("asideToggle");
+      const appHeader = document.getElementById("appHeader");
+      const headerToolsPanel = document.getElementById("headerToolsPanel");
+      const headerToggle = document.getElementById("headerToggle");
+      const themeToggle = document.getElementById("themeToggle");
+      const narrowViewport = window.matchMedia("(max-width: 768px)");
+      let applyGraphTheme = function () {};
+
+      function getTheme() {
+        return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function graphThemeColors() {
+        return {
+          nodeLabel: cssVar("--graph-node-label"),
+          edge: cssVar("--graph-edge"),
+          edgeHighlight: cssVar("--graph-edge-highlight"),
+          nodeHighlightBg: cssVar("--graph-node-highlight-bg"),
+          nodeHighlightBorder: cssVar("--graph-node-highlight-border"),
+          nodeHoverBorder: cssVar("--graph-node-hover-border"),
+        };
+      }
+
+      function setTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem("theme", theme);
+        } catch (e) {}
+        const isLight = theme === "light";
+        themeToggle.textContent = isLight ? "Dark mode" : "Light mode";
+        themeToggle.setAttribute(
+          "aria-label",
+          isLight ? "Switch to dark mode" : "Switch to light mode"
+        );
+        applyGraphTheme();
+      }
+
+      if (!document.documentElement.getAttribute("data-theme")) {
+        setTheme(
+          window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"
+        );
+      } else {
+        setTheme(getTheme());
+      }
+
+      themeToggle.addEventListener("click", function () {
+        setTheme(getTheme() === "light" ? "dark" : "light");
+      });
+
+      function setHeaderExpanded(expanded) {
+        headerToolsPanel.hidden = !expanded;
+        headerToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        headerToggle.textContent = expanded ? "Hide tools" : "Show tools";
+        headerToggle.setAttribute(
+          "aria-label",
+          expanded ? "Hide dictionary tools" : "Show dictionary tools"
+        );
+        appHeader.classList.toggle("header-collapsed", !expanded);
+      }
+
+      headerToggle.addEventListener("click", function () {
+        const next = headerToggle.getAttribute("aria-expanded") !== "true";
+        setHeaderExpanded(next);
+      });
+
+      setHeaderExpanded(!narrowViewport.matches);
 
       function setLegendExpanded(expanded) {
         graphLegendPanel.hidden = !expanded;
@@ -716,11 +915,12 @@
 
       function groupColorStyle(gid) {
         const h = groupHue[gid] ?? 0;
+        const gt = graphThemeColors();
         return {
           background: "hsl(" + h + ", 58%, 46%)",
           border: "hsla(" + h + ", 40%, 78%, 0.55)",
-          highlight: { background: "#c9a227", border: "#f5e6b0" },
-          hover: { background: "hsl(" + h + ", 58%, 54%)", border: "#ffffff" },
+          highlight: { background: gt.nodeHighlightBg, border: gt.nodeHighlightBorder },
+          hover: { background: "hsl(" + h + ", 58%, 54%)", border: gt.nodeHoverBorder },
         };
       }
 
@@ -754,13 +954,14 @@
 
       function dataSetNode(id) {
         const v = nodeVisual[id];
+        const gt = graphThemeColors();
         return {
           id: id,
           label: id,
           title: nodeTooltip(id),
           value: v.value,
           color: v.color,
-          font: { color: "#e8e6e1", size: 11, face: "IBM Plex Mono" },
+          font: { color: gt.nodeLabel, size: 11, face: "IBM Plex Mono" },
         };
       }
 
@@ -795,13 +996,14 @@
         " per category. Visual size uses the square root of that count plus a small baseline, so hubs read larger and categories with no listed links stay smallest.";
 
       const nodes = new vis.DataSet(catIds.map(dataSetNode));
+      const edgeTheme = graphThemeColors();
       const edges = new vis.DataSet(
         edgeRows.map((e, i) => ({
           id: "e" + i,
           from: e.parent,
           to: e.child,
           arrows: "to",
-          color: { color: "#5a6578", highlight: "#c9a227" },
+          color: { color: edgeTheme.edge, highlight: edgeTheme.edgeHighlight },
           title:
             e.parent_item + " → " + e.child_item + " (group " + e.link_group_id + ")",
         }))
@@ -842,6 +1044,27 @@
           },
         }
       );
+
+      applyGraphTheme = function () {
+        const gt = graphThemeColors();
+        nodes.update(
+          catIds.map(function (id) {
+            return {
+              id: id,
+              font: { color: gt.nodeLabel, size: 11, face: "IBM Plex Mono" },
+              color: groupColorStyle(nodeVisual[id].primaryGroup),
+            };
+          })
+        );
+        edges.update(
+          edgeRows.map(function (e, i) {
+            return {
+              id: "e" + i,
+              color: { color: gt.edge, highlight: gt.edgeHighlight },
+            };
+          })
+        );
+      };
 
       function esc(s) {
         const d = document.createElement("div");
@@ -978,9 +1201,9 @@
           );
           it.enumeration.forEach(function (en) {
             out.push(
-              "<tr><td style='vertical-align:top;padding:0.2rem;border-bottom:1px solid #222831' class='mono'>" +
+              "<tr><td style='vertical-align:top;padding:0.2rem;border-bottom:1px solid var(--item-divider)' class='mono'>" +
                 esc(en.value) +
-                "</td><td style='vertical-align:top;padding:0.2rem;border-bottom:1px solid #222831'>" +
+                "</td><td style='vertical-align:top;padding:0.2rem;border-bottom:1px solid var(--item-divider)'>" +
                 (en.detail ? esc(en.detail) : "") +
                 "</td></tr>"
             );
